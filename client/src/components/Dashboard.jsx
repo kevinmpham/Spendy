@@ -4,9 +4,6 @@ import { useEffect, useState } from 'react'
 import Navbar from '../Navbar'
 import { Link } from 'react-router-dom'
 
-
-
-
 function Dashboard() {
     const [data, setData] = React.useState(null);
     const [incomeData, setIncomeData] = React.useState(null);
@@ -21,7 +18,7 @@ function Dashboard() {
         if(deleted){
             setDeleted(false)
         }
-        axios.get('/getexpenses')
+        axios.get('/api/expenses')
         .then((res) => {
             setData(res.data)
         })
@@ -41,7 +38,7 @@ function Dashboard() {
             return;
         }
 
-        axios.delete(`/deleteexpense/${id}`)
+        axios.delete(`/api/expenses/${id}`)
         .then((res) => {
             setData((currentData) => currentData.filter((expense) => expense.expenseID !== id))
         })
@@ -183,7 +180,9 @@ function Dashboard() {
                 ))}
             </tbody>
         </table>
-        <a href={`${process.env.REACT_APP_CSV_SERVICE_URL || 'http://localhost:5001'}/expenses.csv`} className="btn btn-primary">Export CSV</a>
+        <div className="mb-3 d-flex align-items-center gap-2">
+            <a href="http://localhost:5001/api/csv-export" className="btn btn-primary">Export CSV</a>
+        </div>
 
     </div>
     </>

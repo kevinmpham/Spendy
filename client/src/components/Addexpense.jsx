@@ -28,7 +28,7 @@ function Addexpense() {
     function handleSubmit(e) {
         e.preventDefault()
 
-        axios.post('/add_expense', values)
+        axios.post('/api/expenses', values)
         .then(res => {
             navigate('/dashboard')
             console.log(res)

@@ -25,7 +25,7 @@ function Editexpense() {
   ];
 
   useEffect(() => {
-    axios.get(`/getexpense/${id}`)
+    axios.get(`/api/expenses/${id}`)
       .then((res) => {
         if (res.data) {
           setData({
@@ -44,7 +44,7 @@ function Editexpense() {
   function handleSubmit(e) {
     e.preventDefault();
 
-    axios.post(`/editexpense/${id}`, data)
+    axios.put(`/api/expenses/${id}`, data)
       .then(() => {
         navigate('/dashboard');
       })

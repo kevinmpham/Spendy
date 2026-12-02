@@ -4,6 +4,7 @@ const express = require('express');
 const cors = require('cors');
 const mysql = require('mysql2');
 const path = require('path');
+const createExpensesRouter = require('./routes/expenses');
 const app = express();
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(cors());
@@ -18,70 +19,7 @@ const db = mysql.createConnection({
     database: 'spendy',
 });
 
-app.post('/add_expense', (req, res) => {
-    const values = [
-        req.body.expenseName,
-        req.body.expenseAmount,
-        req.body.expenseDate,
-        req.body.expenseCategory
-    ];
-
-    const sql = 'INSERT INTO Expenses (expenseName, expenseAmount, expenseDate, expenseCategory) VALUES (?, ?, ?, ?)';
-    db.query(sql, values, (err, result) => {
-        if (err) {
-            console.error(err);
-            res.status(500).send('Error adding expense');
-        } else {
-            res.status(200).send('Expense added successfully');
-        }
-    });
-});
-
-app.get('/getexpenses', (req, res) => {
-    const sql = "SELECT expenseID, expenseName, expenseAmount, DATE_FORMAT(expenseDate, '%m-%d-%Y') AS expenseDate, expenseCategory FROM Expenses";
-    db.query(sql, (err, result) => {
-        if (err) {
-            console.error(err);
-            res.status(500).json({ "message": "Error fetching expenses" });
-        } else {
-            return res.json(result);
-        }
-    });
-});
-
-app.get('/getexpenses/:month/:year', (req, res) => {
-    const month = Number(req.params.month);
-    const year = Number(req.params.year);
-
-    if (!Number.isInteger(month) || month < 1 || month > 12 ||
-        !Number.isInteger(year) || year < 1) {
-        return res.status(400).json({ "message": "Invalid month or year" });
-    }
-
-    const sql = "SELECT expenseID, expenseName, expenseAmount, DATE_FORMAT(expenseDate, '%m-%d-%Y') AS expenseDate, expenseCategory FROM Expenses WHERE MONTH(expenseDate) = ? AND YEAR(expenseDate) = ?";
-    db.query(sql, [month, year], (err, result) => {
-        if (err) {
-            console.error(err);
-            res.status(500).json({ "message": "Error fetching expenses" });
-        } else {
-            return res.json(result);
-        }
-    });
-});
-
-app.get('/getexpense/:id', (req, res) => {
-    const id = req.params.id;
-    const sql = "SELECT expenseID, expenseName, expenseAmount, DATE_FORMAT(expenseDate, '%m-%d-%Y') AS expenseDate, expenseCategory FROM Expenses WHERE expenseID = ?";
-
-    db.query(sql, [id], (err, result) => {
-        if (err) {
-            console.error(err);
-            res.status(500).json({ "message": "Error fetching expense" });
-        } else {
-            return res.json(result[0]);
-        }
-    });
-});
+app.use('/api/expenses', createExpensesRouter(db));
 
 app.get('/getincome/:id', (req, res) => {
     const id = req.params.id;
@@ -112,35 +50,6 @@ app.post('/editincome/:id', (req, res) => {
     });
 });
 
-app.post('/editexpense/:id', (req, res) => {
-    const id = req.params.id;
-    const sql = 'UPDATE Expenses SET expenseName = ?, expenseAmount = ?, expenseDate = ?, expenseCategory = ? WHERE expenseID = ?';
-    const values = [req.body.expenseName, req.body.expenseAmount, req.body.expenseDate, req.body.expenseCategory, id];
-
-    db.query(sql, values, (err, result) => {
-        if (err) {
-            console.error(err);
-            res.status(500).json({ "message": "Error updating expense" });
-        } else {
-            return res.json(result[0]);
-        }
-    });
-});
-
-app.delete('/deleteexpense/:id', (req, res) => {
-    const id = req.params.id;
-    const sql = 'DELETE FROM Expenses WHERE expenseID = ?';
-
-    db.query(sql, [id], (err, result) => {
-        if (err) {
-            console.error(err);
-            res.status(500).json({ "message": "Error deleting expense" });
-        } else {
-            return res.json(result[0]);
-        }
-    });
-});
-
 app.listen(port, () => {
-    console.log(`Server is running on port ${port}`);
+    console.log(`Expense service is running on port ${port}`);
 });
