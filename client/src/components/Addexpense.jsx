@@ -1,5 +1,5 @@
 import React from 'react'
-import axois from 'axios'
+import axios from 'axios'
 import {useNavigate} from 'react-router-dom'
 import Navbar from '../Navbar'
 
@@ -7,15 +7,28 @@ function Addexpense() {
     const [values, setValues] = React.useState({
         expenseName: '',
         expenseAmount: '',
-        expenseDate: ''
+        expenseDate: '',
+        expenseCategory: ''
     })
+
+    const categories = [
+        'Housing',
+        'Groceries',
+        'Restaurant',
+        'Entertainment',
+        'Transportation',
+        'Shopping',
+        'Health',
+        'Financial',
+        'Other'
+    ]
 
     const navigate = useNavigate()
 
     function handleSubmit(e) {
         e.preventDefault()
 
-        axois.post('/add_expense', values)
+        axios.post('/add_expense', values)
         .then(res => {
             navigate('/dashboard')
             console.log(res)
@@ -50,7 +63,7 @@ function Addexpense() {
                         required 
                         onChange={(e) => setValues({...values, expenseAmount: e.target.value})} />
                 </div>
-                <div classname="form-group">
+                <div className="form-group">
                     <label htmlFor="date">Date</label>
                     <input 
                         type="date" 
@@ -59,6 +72,23 @@ function Addexpense() {
                         required 
                         onChange={(e) => setValues({...values, expenseDate: e.target.value})} />
                 </div>
+                <div className="form-group">
+                    <label htmlFor="category">Category</label>
+                    <select
+                        className="form-control"
+                        id="category"
+                        name="category"
+                        required
+                        value={values.expenseCategory}
+                        onChange={(e) => setValues({...values, expenseCategory: e.target.value})}
+                    >
+                        <option value="" disabled>Select a category</option>
+                        {categories.map((category) => (
+                            <option key={category} value={category}>{category}</option>
+                        ))}
+                    </select>
+                </div>
+                
                 <br />
                 <div className='form-group my-3 text-center'>
                     <button type='submit' className='btn btn-success'>Save</button>

@@ -4,9 +4,25 @@ import axios from 'axios';
 import Navbar from '../Navbar';
 
 
+function toIsoExpenseDate(value) {
+  const [month, day, year] = value.slice(0, 10).split('-');
+  return `${year}-${month}-${day}`;
+}
+
 function Editexpense() {
   const { id } = useParams();
   const [data, setData] = useState(null);
+  const categories = [
+    'Housing',
+    'Groceries',
+    'Restaurant',
+    'Entertainment',
+    'Transportation',
+    'Shopping',
+    'Health',
+    'Financial',
+    'Other'
+  ];
 
   useEffect(() => {
     axios.get(`/getexpense/${id}`)
@@ -14,7 +30,7 @@ function Editexpense() {
         if (res.data) {
           setData({
             ...res.data,
-            expenseDate: res.data.expenseDate.slice(0, 10),
+            expenseDate: toIsoExpenseDate(res.data.expenseDate),
           });
         }
       })
@@ -82,6 +98,22 @@ function Editexpense() {
                   value={data.expenseDate}
                   onChange={(e) => setData({ ...data, expenseDate: e.target.value })}
                 />
+              </div>
+              <div className="form-group">
+                <label htmlFor="category">Category</label>
+                <select
+                  className="form-control"
+                  id="category"
+                  name="category"
+                  required
+                  value={data.expenseCategory || ''}
+                  onChange={(e) => setData({ ...data, expenseCategory: e.target.value })}
+                >
+                  <option value="" disabled>Select a category</option>
+                  {categories.map((category) => (
+                    <option key={category} value={category}>{category}</option>
+                  ))}
+                </select>
               </div>
               <div className='form-group my-3 text-center'>
                 <button type='submit' className='btn btn-success'>Save</button>

@@ -1,10 +1,10 @@
+require('dotenv').config();
+
 const express = require('express');
 const cors = require('cors');
 const mysql = require('mysql2');
 const path = require('path');
-
 const app = express();
-
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(cors());
 app.use(express.json());
@@ -22,10 +22,11 @@ app.post('/add_expense', (req, res) => {
     const values = [
         req.body.expenseName,
         req.body.expenseAmount,
-        req.body.expenseDate
+        req.body.expenseDate,
+        req.body.expenseCategory
     ];
 
-    const sql = 'INSERT INTO Expenses (expenseName, expenseAmount, expenseDate) VALUES (?, ?, ?)';
+    const sql = 'INSERT INTO Expenses (expenseName, expenseAmount, expenseDate, expenseCategory) VALUES (?, ?, ?, ?)';
     db.query(sql, values, (err, result) => {
         if (err) {
             console.error(err);
@@ -37,8 +38,28 @@ app.post('/add_expense', (req, res) => {
 });
 
 app.get('/getexpenses', (req, res) => {
-    const sql = 'SELECT * FROM Expenses';
+    const sql = "SELECT expenseID, expenseName, expenseAmount, DATE_FORMAT(expenseDate, '%m-%d-%Y') AS expenseDate, expenseCategory FROM Expenses";
     db.query(sql, (err, result) => {
+        if (err) {
+            console.error(err);
+            res.status(500).json({ "message": "Error fetching expenses" });
+        } else {
+            return res.json(result);
+        }
+    });
+});
+
+app.get('/getexpenses/:month/:year', (req, res) => {
+    const month = Number(req.params.month);
+    const year = Number(req.params.year);
+
+    if (!Number.isInteger(month) || month < 1 || month > 12 ||
+        !Number.isInteger(year) || year < 1) {
+        return res.status(400).json({ "message": "Invalid month or year" });
+    }
+
+    const sql = "SELECT expenseID, expenseName, expenseAmount, DATE_FORMAT(expenseDate, '%m-%d-%Y') AS expenseDate, expenseCategory FROM Expenses WHERE MONTH(expenseDate) = ? AND YEAR(expenseDate) = ?";
+    db.query(sql, [month, year], (err, result) => {
         if (err) {
             console.error(err);
             res.status(500).json({ "message": "Error fetching expenses" });
@@ -50,7 +71,7 @@ app.get('/getexpenses', (req, res) => {
 
 app.get('/getexpense/:id', (req, res) => {
     const id = req.params.id;
-    const sql = 'SELECT * FROM Expenses WHERE expenseID = ?';
+    const sql = "SELECT expenseID, expenseName, expenseAmount, DATE_FORMAT(expenseDate, '%m-%d-%Y') AS expenseDate, expenseCategory FROM Expenses WHERE expenseID = ?";
 
     db.query(sql, [id], (err, result) => {
         if (err) {
@@ -93,8 +114,8 @@ app.post('/editincome/:id', (req, res) => {
 
 app.post('/editexpense/:id', (req, res) => {
     const id = req.params.id;
-    const sql = 'UPDATE Expenses SET expenseName = ?, expenseAmount = ?, expenseDate = ? WHERE expenseID = ?';
-    const values = [req.body.expenseName, req.body.expenseAmount, req.body.expenseDate, id];
+    const sql = 'UPDATE Expenses SET expenseName = ?, expenseAmount = ?, expenseDate = ?, expenseCategory = ? WHERE expenseID = ?';
+    const values = [req.body.expenseName, req.body.expenseAmount, req.body.expenseDate, req.body.expenseCategory, id];
 
     db.query(sql, values, (err, result) => {
         if (err) {

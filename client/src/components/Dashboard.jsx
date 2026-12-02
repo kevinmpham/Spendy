@@ -51,9 +51,13 @@ function Dashboard() {
         })
     }
 
+    function toIsoExpenseDate(value) {
+        const [month, day, year] = value.slice(0, 10).split('-');
+        return `${year}-${month}-${day}`;
+    }
+
     function formatExpenseDate(value) {
-        const [year, month, day] = value.slice(0, 10).split('-');
-        return `${month}-${day}-${year}`;
+        return value.slice(0, 10);
     }
 
     const monthOptions = Array.from({ length: 12 }, (_, index) => {
@@ -69,7 +73,7 @@ function Dashboard() {
     });
 
     const monthlyExpenses = data
-        ? data.filter((expense) => expense.expenseDate.slice(0, 7) === selectedMonth)
+        ? data.filter((expense) => toIsoExpenseDate(expense.expenseDate).slice(0, 7) === selectedMonth)
         : [];
 
     const sortedExpenses = [...monthlyExpenses].sort((a, b) => {
@@ -79,20 +83,20 @@ function Dashboard() {
             case 'amount':
                 return Number(a.expenseAmount) - Number(b.expenseAmount);
             case 'date':
-                return a.expenseDate.slice(0, 10).localeCompare(b.expenseDate.slice(0, 10));
+                return toIsoExpenseDate(a.expenseDate).localeCompare(toIsoExpenseDate(b.expenseDate));
             default:
                 return 0;
         }
     });
 
     const totalExpenses = monthlyExpenses.reduce(
-        (sum, expense) => sum + Number(expense.expenseAmount),
-        0
+        (sum, expense) => sum + Number(expense.expenseAmount), 0
     );
 
   return (
     <>
     <Navbar />
+
     <div className="container min-vh-100 d-flex flex-column align-items-center pt-4">
         <h1>Dashboard</h1>
         <div className="container">
@@ -126,6 +130,7 @@ function Dashboard() {
                 </div>
             </div>
         </div>
+
         <h2 className="mt-4">Expenses</h2>
         <div className="mb-3 d-flex align-items-center gap-2">
             <Link to="/addexpense" className="btn btn-success">Add Expense</Link>
@@ -152,12 +157,14 @@ function Dashboard() {
                 <option value="amount">Amount</option>
             </select>
         </div>
+
         <table className="table table-bordered w-100 text-center expense-table">
             <thead>
                 <tr>
                     <th>Name</th>
                     <th>Amount</th>
                     <th>Date</th>
+                    <th>Category</th>
                     <th>Action</th>
                 </tr>
             </thead>
@@ -167,6 +174,7 @@ function Dashboard() {
                         <td>{expense.expenseName}</td>
                         <td>${parseFloat(expense.expenseAmount).toFixed(2)}</td>
                         <td>{formatExpenseDate(expense.expenseDate)}</td>
+                        <td>{expense.expenseCategory}</td>
                         <td>
                             <Link to={`/editexpense/${expense.expenseID}`} className="btn btn-warning">Edit</Link>
                             <button className="btn btn-danger" onClick={() => handleDelete(expense.expenseID)}>Delete</button>
@@ -175,6 +183,8 @@ function Dashboard() {
                 ))}
             </tbody>
         </table>
+        <a href={`${process.env.REACT_APP_CSV_SERVICE_URL || 'http://localhost:5001'}/expenses.csv`} className="btn btn-primary">Export CSV</a>
+
     </div>
     </>
   )
