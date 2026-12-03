@@ -3,10 +3,12 @@ import axios from 'axios'
 import { useEffect, useState } from 'react'
 import Navbar from '../Navbar'
 import { Link } from 'react-router-dom'
+import ExpensePieChart from './ExpensePieChart'
 
 function Dashboard() {
     const [data, setData] = React.useState(null);
     const [incomeData, setIncomeData] = React.useState(null);
+    const [pieChartRefresh, setPieChartRefresh] = useState(0);
     const [deleted, setDeleted] = useState(true);
     const [sortBy, setSortBy] = useState('date');
     const [selectedMonth, setSelectedMonth] = useState(() => {
@@ -18,7 +20,7 @@ function Dashboard() {
         if(deleted){
             setDeleted(false)
         }
-        axios.get('/api/expenses')
+        axios.get(`${process.env.REACT_APP_EXPENSE_SERVICE_URL}/api/expenses`)
         .then((res) => {
             setData(res.data)
         })
@@ -26,7 +28,7 @@ function Dashboard() {
     }, [deleted])
 
     useEffect(() => {
-        axios.get('/getincome/1') // Replace '1' with the actual income ID you want to fetch
+        axios.get(`${process.env.REACT_APP_EXPENSE_SERVICE_URL}/getincome/1`) // Replace '1' with the actual income ID you want to fetch
         .then((res) => {
             setIncomeData(res.data)
         })
@@ -38,9 +40,10 @@ function Dashboard() {
             return;
         }
 
-        axios.delete(`/api/expenses/${id}`)
+        axios.delete(`${process.env.REACT_APP_EXPENSE_SERVICE_URL}/api/expenses/${id}`)
         .then((res) => {
             setData((currentData) => currentData.filter((expense) => expense.expenseID !== id))
+            setPieChartRefresh((currentRefresh) => currentRefresh + 1)
         })
         .catch((err) => {
             console.error('Error deleting expense:', err);
@@ -155,6 +158,8 @@ function Dashboard() {
             </select>
         </div>
 
+        <ExpensePieChart selectedMonth={selectedMonth} refreshKey={pieChartRefresh} />
+
         <table className="table table-bordered w-100 text-center expense-table">
             <thead>
                 <tr>
@@ -181,7 +186,9 @@ function Dashboard() {
             </tbody>
         </table>
         <div className="mb-3 d-flex align-items-center gap-2">
-            <a href="http://localhost:5001/api/csv-export" className="btn btn-primary">Export CSV</a>
+            <a href={`${process.env.REACT_APP_CSV_SERVICE_URL}/api/csv-export`} className="btn btn-primary">
+                Export CSV
+            </a>
         </div>
 
     </div>

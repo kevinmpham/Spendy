@@ -4,7 +4,7 @@ const express = require('express');
 const cors = require('cors');
 const mysql = require('mysql2');
 const path = require('path');
-const createExpensesRouter = require('./routes/expenses');
+const expensesRouter = require('./routes/expenses');
 const app = express();
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(cors());
@@ -13,13 +13,14 @@ app.use(express.json());
 const port = process.env.PORT || 5000;
 
 const db = mysql.createConnection({
-    host: 'localhost',
-    user: 'root',
-    password: '',
-    database: 'spendy',
+    host: process.env.DB_HOST,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
 });
 
-app.use('/api/expenses', createExpensesRouter(db));
+app.locals.db = db;
+app.use('/api/expenses', expensesRouter);
 
 app.get('/getincome/:id', (req, res) => {
     const id = req.params.id;

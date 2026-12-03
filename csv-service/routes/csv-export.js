@@ -23,32 +23,31 @@ function generateCsv(expenses) {
     return rows.join('\r\n');
 }
 
-module.exports = (expenseServiceUrl) => {
-    const router = express.Router();
+const router = express.Router();
 
-    router.get('/', async (req, res) => {
-        try {
-            const response = await fetch(`${expenseServiceUrl}/api/expenses`);
-            if (!response.ok) {
-                console.error(`Expense service returned HTTP ${response.status}`);
-                return res.status(502).json({ message: 'Unable to fetch expenses' });
-            }
-
-            const expenses = await response.json();
-            if (!Array.isArray(expenses)) {
-                console.error('Expense service returned an invalid response');
-                return res.status(502).json({ message: 'Invalid response from expense service' });
-            }
-
-            return res
-                .type('text/csv')
-                .attachment('expenses.csv')
-                .send(generateCsv(expenses));
-        } catch (err) {
-            console.error('Error fetching expenses for CSV export:', err);
+router.get('/', async (req, res) => {
+    const expenseServiceUrl = req.app.locals.expenseServiceUrl;
+    try {
+        const response = await fetch(`${expenseServiceUrl}/api/expenses`);
+        if (!response.ok) {
+            console.error(`Expense service returned HTTP ${response.status}`);
             return res.status(502).json({ message: 'Unable to fetch expenses' });
         }
-    });
 
-    return router;
-};
+        const expenses = await response.json();
+        if (!Array.isArray(expenses)) {
+            console.error('Expense service returned an invalid response');
+            return res.status(502).json({ message: 'Invalid response from expense service' });
+        }
+
+        return res
+            .type('text/csv')
+            .attachment('expenses.csv')
+            .send(generateCsv(expenses));
+    } catch (err) {
+        console.error('Error fetching expenses for CSV export:', err);
+        return res.status(502).json({ message: 'Unable to fetch expenses' });
+    }
+});
+
+module.exports = router;

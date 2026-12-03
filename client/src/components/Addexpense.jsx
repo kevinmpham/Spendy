@@ -28,7 +28,7 @@ function Addexpense() {
     function handleSubmit(e) {
         e.preventDefault()
 
-        axios.post('/api/expenses', values)
+        axios.post(`${process.env.REACT_APP_EXPENSE_SERVICE_URL}/api/expenses`, values)
         .then(res => {
             navigate('/dashboard')
             console.log(res)
