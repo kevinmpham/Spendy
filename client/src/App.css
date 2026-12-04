@@ -3,6 +3,12 @@
   background-color: #EAF2F0;
 }
 
+.alert.spending-alert-warning {
+  background-color: #fff3a3;
+  border-color: #f0d846;
+  color: #3b3000;
+}
+
 .expense-table tbody tr:nth-child(odd) > * {
   --bs-table-bg: #c9d7f3;
 }

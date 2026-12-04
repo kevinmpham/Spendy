@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import Navbar from '../Navbar'
 import { Link } from 'react-router-dom'
 import ExpensePieChart from './ExpensePieChart'
+import SpendingAlert from './SpendingAlert'
 
 function Dashboard() {
     const [data, setData] = React.useState(null);
@@ -130,6 +131,8 @@ function Dashboard() {
                 </div>
             </div>
         </div>
+        <hr className="w-100 my-3" />
+        <SpendingAlert selectedMonth={selectedMonth} refreshKey={pieChartRefresh} />
 
         <h2 className="mt-4">Expenses</h2>
         <div className="mb-3 d-flex align-items-center gap-2">
