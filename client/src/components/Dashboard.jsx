@@ -5,6 +5,7 @@ import Navbar from '../Navbar'
 import { Link } from 'react-router-dom'
 import ExpensePieChart from './ExpensePieChart'
 import SpendingAlert from './SpendingAlert'
+import ExportCsv from './ExportCsv'
 
 function Dashboard() {
     const [data, setData] = React.useState(null);
@@ -188,11 +189,7 @@ function Dashboard() {
                 ))}
             </tbody>
         </table>
-        <div className="mb-3 d-flex align-items-center gap-2">
-            <a href={`${process.env.REACT_APP_CSV_SERVICE_URL}/api/csv-export`} className="btn btn-primary">
-                Export CSV
-            </a>
-        </div>
+        <ExportCsv />
 
     </div>
     </>
