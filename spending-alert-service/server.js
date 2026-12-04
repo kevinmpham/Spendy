@@ -9,7 +9,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use(cors());
 app.use(express.json());
 
-const port = process.env.PORT || 5004;
+const port = process.env.PORT || 5005;
 
 app.use('/api/spending-alerts', spendingAlerts);
 
