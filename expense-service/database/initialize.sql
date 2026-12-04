@@ -21,7 +21,7 @@ CREATE TABLE `Incomes` (
 );
 
 INSERT INTO `Incomes` (`incomeID`, `incomeAmount`) VALUES
-(1, 1000.00);
+(1, 2000.00);
 
 INSERT INTO `Expenses` (`expenseID`, `expenseName`, `expenseAmount`, `expenseDate`, `expenseCategory`) VALUES
 (1, 'Rent', 1300.00, '2026-12-01', 'Housing'),

@@ -9,7 +9,7 @@ function Editincome() {
     const [incomeSources, setIncomeSources] = useState(['', '']);
 
     useEffect(() => {
-        axios.get('/getincome/1') // Replace '1' with the actual income ID you want to fetch
+        axios.get(`${process.env.REACT_APP_INCOME_SERVICE_URL}/api/income/1`) // Replace '1' with the actual income ID you want to fetch
         .then((res) => {
             setIncomeData(res.data)
         })
@@ -21,7 +21,7 @@ function Editincome() {
     function handleSubmit(e) {
         e.preventDefault();
 
-        axios.post(`/editincome/${id}`, incomeData)
+        axios.put(`${process.env.REACT_APP_INCOME_SERVICE_URL}/api/income/${id}`, incomeData)
         .then(() => {
             navigate('/dashboard');
         })
@@ -34,7 +34,7 @@ function Editincome() {
         e.preventDefault();
         const totalIncome = incomeSources.reduce((total, source) => total + Number(source), 0);
 
-        axios.post(`/editincome/${id}`, { incomeAmount: totalIncome })
+        axios.put(`${process.env.REACT_APP_INCOME_SERVICE_URL}/api/income/${id}`, { incomeAmount: totalIncome })
         .then(() => {
             navigate('/dashboard');
         })

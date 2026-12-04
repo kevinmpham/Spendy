@@ -28,7 +28,7 @@ function Dashboard() {
     }, [deleted])
 
     useEffect(() => {
-        axios.get(`${process.env.REACT_APP_EXPENSE_SERVICE_URL}/getincome/1`) // Replace '1' with the actual income ID you want to fetch
+        axios.get(`${process.env.REACT_APP_INCOME_SERVICE_URL}/api/income/1`) // Replace '1' with the actual income ID you want to fetch
         .then((res) => {
             setIncomeData(res.data)
         })

@@ -22,35 +22,6 @@ const db = mysql.createConnection({
 app.locals.db = db;
 app.use('/api/expenses', expensesRouter);
 
-app.get('/getincome/:id', (req, res) => {
-    const id = req.params.id;
-    const sql = 'SELECT * FROM Incomes WHERE incomeID = ?';
-
-    db.query(sql, [id], (err, result) => {
-        if (err) {
-            console.error(err);
-            res.status(500).json({ "message": "Error fetching income" });
-        } else {
-            return res.json(result[0]);
-        }
-    });
-});
-
-app.post('/editincome/:id', (req, res) => {
-    const id = req.params.id;
-    const sql = 'UPDATE Incomes SET incomeAmount = ? WHERE incomeID = ?';
-    const values = [req.body.incomeAmount, id];
-
-    db.query(sql, values, (err, result) => {
-        if (err) {
-            console.error(err);
-            res.status(500).json({ "message": "Error updating income" });
-        } else {
-            return res.json(result[0]);
-        }
-    });
-});
-
 app.listen(port, () => {
     console.log(`Expense service is running on port ${port}`);
 });
